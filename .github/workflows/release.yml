@@ -100,6 +100,6 @@ jobs:
         # to — exercising build + attestation is the point of a dry run, not
         # publishing anything, so this step never runs outside a real release.
         if: github.event_name == 'release'
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3.0.4
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           files: polygonal_zones.zip
