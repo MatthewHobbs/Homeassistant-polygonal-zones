@@ -419,7 +419,13 @@ def get_locations_zone(lat: float, lon: float, acc: float | None, zones: list[Zo
     min_priority = min(z.priority for z in possible)
     candidates = [z for z in possible if z.priority == min_priority]
 
-    closest = min(candidates, key=lambda z: get_distance_to_exterior_points(z.geometry, gps_point))
+    # The accuracy circle can reach a neighbouring zone the reported position is not in.
+    # A zone that holds the position itself wins over one the circle only touches.
+    containing = [z for z in candidates if z.geometry.intersects(gps_point)]
+    closest = min(
+        containing or candidates,
+        key=lambda z: get_distance_to_exterior_points(z.geometry, gps_point),
+    )
     return {
         "name": closest.name,
         "distance_to_centroid": get_distance_to_centroid(closest.geometry, gps_point),

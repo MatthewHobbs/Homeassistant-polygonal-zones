@@ -74,6 +74,44 @@ def test_priority_tiebreak_picks_correct_zone() -> None:
     assert result["name"] == "D"
 
 
+# Neighbouring plots that share a fence at lon 0.0010; 0.001 degrees is about 111 m.
+# FIELD is a four-corner rectangle, so its corners are far from a point half way up it.
+# SHED sits next door with a corner on that fence.
+FIELD = [(0.0, 0.0), (0.0010, 0.0), (0.0010, 0.0040), (0.0, 0.0040)]
+SHED = [(0.0010, 0.0019), (0.0013, 0.0019), (0.0013, 0.0021), (0.0010, 0.0021)]
+
+
+def test_tiebreak_prefers_zone_containing_the_position() -> None:
+    """A fix inside one zone is not handed to a neighbour its accuracy circle touches.
+
+    The position is 22 m inside Field. With 25 m accuracy the circle reaches Shed,
+    whose corner is nearer than any corner of Field.
+    """
+    zones = [_zone("Field", FIELD), _zone("Shed", SHED)]
+    result = get_locations_zone(lat=0.0020, lon=0.0008, acc=25, zones=zones)
+    assert result is not None
+    assert set(result["matched_zones"]) == {"Field", "Shed"}
+    assert result["name"] == "Field"
+
+
+def test_tiebreak_between_zones_not_containing_the_position() -> None:
+    """A fix in neither zone still goes to the one with the nearest corner."""
+    zones = [_zone("Field", FIELD), _zone("Shed", SHED)]
+    # In the gap above Shed and right of Field: 11 m from each, Shed's corner nearest.
+    result = get_locations_zone(lat=0.0022, lon=0.0011, acc=25, zones=zones)
+    assert result is not None
+    assert set(result["matched_zones"]) == {"Field", "Shed"}
+    assert result["name"] == "Shed"
+
+
+def test_tiebreak_between_zones_both_containing_the_position() -> None:
+    """Same-priority zones that both hold the fix keep the nearest-corner rule."""
+    zones = [_zone("C", SQUARE_C), _zone("D", SQUARE_D)]
+    result = get_locations_zone(lat=5.4, lon=5.4, acc=1, zones=zones)
+    assert result is not None
+    assert result["name"] == "D"
+
+
 def test_empty_zones_returns_none() -> None:
     """With no zones loaded the call must return None, not raise."""
     assert get_locations_zone(lat=0.5, lon=0.5, acc=1, zones=[]) is None
