@@ -12,4 +12,4 @@
 pytest-homeassistant-custom-component==0.13.375
 # PHACC's mock_bluetooth_adapters fixture patches habluetooth.util.recover_adapter,
 # removed in habluetooth 10. Drop this pin when a PHACC release updates the fixture.
-habluetooth<10
+habluetooth<11
