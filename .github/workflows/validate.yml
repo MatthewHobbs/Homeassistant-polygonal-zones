@@ -43,7 +43,7 @@ jobs:
       # The upstream action runs ghcr.io/home-assistant/hassfest with no tag, so a SHA
       # pin on it fixes nothing. Run the image by digest instead (its :latest on
       # 2026-10-22); bump the digest by hand when hassfest needs a newer rule set.
-      - uses: docker://ghcr.io/home-assistant/hassfest@sha256:1fc82a82bc6f10dcc90734c07b80cfba28618237f8e2f6e532f6877ba340bf76
+      - uses: docker://ghcr.io/home-assistant/hassfest@sha256:88c27b194f9a90d821de326d8306f36f799b2e66d88bb6b7f3b2fda1d2a6d3dc
 
   hacs:
     name: HACS
